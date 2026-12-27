@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Dashboard - Aksheyaa  Hospital</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root { --primary: #1a73e8; --secondary: #0d47a1; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; }
+
+  #login-page {
+    min-height: 100vh;
+    padding: 24px 0;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  }
+  .login-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    width: 460px;
+    max-width: calc(100% - 32px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .login-logo {
+    text-align: center; margin-bottom: 28px;
+  }
+  .login-logo .logo-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; color: white;
+    margin: 0 auto 12px;
+  }
+
+  #dashboard-page { display: none; }
+
+  .sidebar {
+    width: 240px;
+    background: linear-gradient(180deg, #1a73e8, #0d47a1);
+    min-height: 100vh;
+    position: fixed; left: 0; top: 0;
+    color: white;
+    padding: 24px 0;
+    z-index: 100;
+  }
+  .sidebar-brand {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    margin-bottom: 20px;
+    font-size: 1.1rem; font-weight: 700;
+  }
+  .nav-item a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 24px;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .nav-item a:hover, .nav-item a.active {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border-left: 3px solid white;
+  }
+  .nav-item a i { width: 20px; }
+
+  .main-area {
+    margin-left: 240px;
+    padding: 24px;
+  }
+
+  .top-bar {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+
+  .stat-card {
+    border-radius: 14px;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  .stat-card .card-body { padding: 20px; }
+  .stat-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+  }
+
+  .data-table { background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  .data-table table { margin: 0; }
+  .data-table thead th { background: #f8f9fa; font-weight: 600; font-size: 0.85rem; color: #555; border: none; }
+
+  .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+  .section-header h5 { font-weight: 700; color: #333; margin: 0; }
+
+  /* Star display */
+  .stars { color: #f9a825; letter-spacing: 2px; }
+
+  /* Feedback card */
+  .feedback-item {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border-left: 4px solid #f9a825;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon"><i class="fas fa-user-md"></i></div>
+      <h4 class="fw-bold text-dark">Doctor Portal</h4>
+      <p class="text-muted small">Aksheyaa  Hospital Management System</p>
+    </div>
+    <ul class="nav nav-pills nav-fill mb-3">
+      <li class="nav-item"><button type="button" class="nav-link active" id="btn-login-tab" onclick="showAuth('login')">Login</button></li>
+      <li class="nav-item"><button type="button" class="nav-link" id="btn-signup-tab" onclick="showAuth('signup')">Doctor Signup</button></li>
+    </ul>
+    <div id="login-error" class="alert alert-danger py-2 small" style="display:none;"></div>
+    <div id="login-success" class="alert alert-success py-2 small" style="display:none;"></div>
+
+    <form id="login-form" onsubmit="doLogin(); return false;">
+      <div class="mb-3">
+        <label class="form-label fw-semibold small" for="login-user">Username</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="fas fa-user text-primary"></i></span>
+          <input type="text" class="form-control" id="login-user" placeholder="Enter username" required>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold small" for="login-pass">Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="fas fa-lock text-primary"></i></span>
+          <input type="password" class="form-control" id="login-pass" placeholder="Enter password" required>
+        </div>
+      </div>
+      <button class="btn btn-primary w-100 py-2 fw-semibold">
+        <i class="fas fa-sign-in-alt me-2"></i>Login to Dashboard
+      </button>
+    </form>
+
+    <form id="signup-form" style="display:none;" onsubmit="doSignup(); return false;">
+      <div class="mb-3">
+        <label class="form-label fw-semibold small" for="su-name">Doctor Name</label>
+        <input type="text" class="form-control" id="su-name" placeholder="e.g. Arun Kumar" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold small" for="su-specialty">Specialization</label>
+        <input type="text" class="form-control" id="su-specialty" list="specialty-options" placeholder="Select or type" required>
+        <datalist id="specialty-options">
+          <option value="General Medicine"></option><option value="Neurology"></option>
+          <option value="Cardiology"></option><option value="Orthopedics"></option>
+          <option value="Gynecology"></option><option value="Dermatology"></option>
+          <option value="ENT"></option><option value="Pediatrics"></option>
+          <option value="Ophthalmology"></option><option value="Psychiatry"></option>
+        </datalist>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold small" for="su-pass">Password</label>
+        <input type="password" class="form-control" id="su-pass" placeholder="At least 6 characters" minlength="6" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold small" for="su-pass2">Confirm Password</label>
+        <input type="password" class="form-control" id="su-pass2" placeholder="Re-enter password" required>
+      </div>
+      <button class="btn btn-primary w-100 py-2 fw-semibold">
+        <i class="fas fa-user-plus me-2"></i>Create Account
+      </button>
+    </form>
+    <div class="text-center mt-3"><a href="/" class="small">Back to patient page</a></div>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="dashboard-page">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <i class="fas fa-hospital-alt me-2"></i>Aksheyaa  Hospital
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a class="active" onclick="showTab('appointments')"><i class="fas fa-calendar-check"></i> Appointments</a>
+      </li>
+      <li class="nav-item">
+        <a onclick="showTab('doctors')"><i class="fas fa-users"></i> All Doctors</a>
+      </li>
+      <li class="nav-item">
+        <a onclick="showTab('feedback')"><i class="fas fa-star"></i> Patient Feedback</a>
+      </li>
+    </ul>
+    <div style="position:absolute;bottom:20px;left:0;right:0;padding:0 20px;">
+      <a href="/" class="btn btn-outline-light btn-sm w-100 mb-2"><i class="fas fa-home me-1"></i>Patient Page</a>
+      <button class="btn btn-light btn-sm w-100" onclick="doLogout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div>
+        <h5 class="fw-bold mb-0" id="doctor-greeting">Welcome, Doctor</h5>
+        <small class="text-muted" id="doctor-specialty"></small>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-success"><i class="fas fa-circle me-1" style="font-size:0.5rem;"></i>Online</span>
+        <span class="text-muted small" id="current-time"></span>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon" style="background:#e8f0fe;color:#1a73e8;"><i class="fas fa-calendar"></i></div>
+            <div><div class="fw-bold fs-5" id="stat-appts">0</div><div class="text-muted small">Total Appointments</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon" style="background:#fce8e6;color:#ea4335;"><i class="fas fa-clock"></i></div>
+            <div><div class="fw-bold fs-5" id="stat-pending">0</div><div class="text-muted small">Upcoming</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon" style="background:#e6f4ea;color:#34a853;"><i class="fas fa-check"></i></div>
+            <div><div class="fw-bold fs-5" id="stat-done">0</div><div class="text-muted small">Completed</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon" style="background:#fff3e0;color:#f57c00;"><i class="fas fa-star"></i></div>
+            <div><div class="fw-bold fs-5" id="stat-rating">0</div><div class="text-muted small">Average Rating</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS TAB -->
+    <div id="tab-appointments">
+      <div class="section-header">
+        <h5><i class="fas fa-calendar-check me-2 text-primary"></i>My Appointments</h5>
+        <button class="btn btn-sm btn-primary" onclick="loadAppointments()"><i class="fas fa-sync me-1"></i>Refresh</button>
+      </div>
+      <div class="data-table table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>#</th><th>Patient</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="appt-tbody">
+            <tr><td colspan="6" class="text-center py-4 text-muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DOCTORS TAB -->
+    <div id="tab-doctors" style="display:none;">
+      <div class="section-header">
+        <h5><i class="fas fa-users me-2 text-primary"></i>Doctor Team</h5>
+      </div>
+      <div class="row g-3" id="doctors-list">
+        <div class="col-12 text-center py-4 text-muted">Loading...</div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK TAB -->
+    <div id="tab-feedback" style="display:none;">
+      <div class="section-header">
+        <h5><i class="fas fa-star me-2 text-warning"></i>Patient Feedback</h5>
+        <button class="btn btn-sm btn-primary" onclick="loadFeedback()"><i class="fas fa-sync me-1"></i>Refresh</button>
+      </div>
+      <div id="feedback-stats" class="mb-3"></div>
+      <div id="feedback-list">
+        <div class="text-center py-5 text-muted"><i class="fas fa-spinner fa-spin fa-2x mb-3"></i><br>Loading...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let refreshTimer = null;
+
+function escapeHtml(value) {
+  const d = document.createElement('div');
+  d.textContent = value ?? '';
+  return d.innerHTML;
+}
+
+function showAuth(mode) {
+  const signup = mode === 'signup';
+  document.getElementById('login-form').style.display = signup ? 'none' : 'block';
+  document.getElementById('signup-form').style.display = signup ? 'block' : 'none';
+  document.getElementById('btn-login-tab').classList.toggle('active', !signup);
+  document.getElementById('btn-signup-tab').classList.toggle('active', signup);
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('login-success').style.display = 'none';
+}
+
+function showError(text) {
+  const err = document.getElementById('login-error');
+  err.textContent = text;
+  err.style.display = 'block';
+  document.getElementById('login-success').style.display = 'none';
+}
+
+async function doSignup() {
+  const password = document.getElementById('su-pass').value;
+  if (password !== document.getElementById('su-pass2').value) { showError('Passwords do not match.'); return; }
+
+  try {
+    const res = await fetch('/api/admin/signup', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        name: document.getElementById('su-name').value,
+        specialty: document.getElementById('su-specialty').value,
+        password
+      })
+    });
+    const data = await res.json();
+    if (!data.success) { showError(data.message); return; }
+
+    document.getElementById('signup-form').reset();
+    showAuth('login');
+    document.getElementById('login-user').value = data.username;
+    const ok = document.getElementById('login-success');
+    ok.textContent = `Account created for ${data.name}. Your username is "${data.username}". Enter your password to log in.`;
+    ok.style.display = 'block';
+  } catch(e) {
+    showError('Connection error. Please try again.');
+  }
+}
+
+setInterval(() => {
+  const el = document.getElementById('current-time');
+  if(el) el.textContent = new Date().toLocaleTimeString();
+}, 1000);
+
+async function doLogin() {
+  const user = document.getElementById('login-user').value;
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ username: user, password: pass })
+    });
+    const data = await res.json();
+    if (data.success) {
+      err.style.display = 'none';
+      document.getElementById('login-success').style.display = 'none';
+      document.getElementById('login-pass').value = '';
+      document.getElementById('login-page').style.display = 'none';
+      document.getElementById('dashboard-page').style.display = 'block';
+      document.getElementById('doctor-greeting').textContent = `Welcome, ${data.name}`;
+      document.getElementById('doctor-specialty').textContent = data.specialty;
+      showTab('appointments');
+      loadAppointments();
+      loadDoctors();
+      loadFeedback();
+      clearInterval(refreshTimer);
+      refreshTimer = setInterval(() => { loadAppointments(); loadFeedback(); }, 10000);
+    } else {
+      err.textContent = data.message;
+      err.style.display = 'block';
+    }
+  } catch(e) {
+    err.textContent = 'Connection error. Please try again.';
+    err.style.display = 'block';
+  }
+}
+
+async function doLogout() {
+  await fetch('/api/admin/logout', {method:'POST'});
+  clearInterval(refreshTimer);
+  document.getElementById('appt-tbody').innerHTML = '';
+  document.getElementById('dashboard-page').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+}
+
+function showTab(name) {
+  ['appointments','doctors','feedback'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t===name?'block':'none';
+  });
+  document.querySelectorAll('.sidebar .nav-item a').forEach((a,i) => {
+    a.classList.toggle('active', i === ['appointments','doctors','feedback'].indexOf(name));
+  });
+}
+
+async function loadAppointments() {
+  try {
+    const res = await fetch('/api/admin/appointments');
+    const data = await res.json();
+    const tbody = document.getElementById('appt-tbody');
+    document.getElementById('stat-appts').textContent = data.appointments.length;
+    document.getElementById('stat-pending').textContent = data.appointments.filter(a => a.status === 'Pending').length;
+    document.getElementById('stat-done').textContent = data.appointments.filter(a => a.status === 'Done').length;
+
+    if (!data.appointments.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No appointments yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.appointments.map((a, i) => `
+      <tr>
+        <td class="text-muted small">${i+1}</td>
+        <td><strong>${escapeHtml(a.user_name)}</strong></td>
+        <td>${escapeHtml(a.date)}</td>
+        <td>${escapeHtml(a.time)}</td>
+        <td class="text-muted small">${escapeHtml(a.reason || '-')}</td>
+        <td><span class="badge ${a.status==='Done'?'bg-success':a.status==='Cancelled'?'bg-danger':a.status==='Confirmed'?'bg-primary':'bg-warning text-dark'}">${a.status}</span></td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+async function loadDoctors() {
+  try {
+    const res = await fetch('/api/doctors');
+    const data = await res.json();
+    const el = document.getElementById('doctors-list');
+    el.innerHTML = data.doctors.map(d => `
+      <div class="col-md-4 col-lg-3">
+        <div class="card border-0 shadow-sm" style="border-radius:14px;">
+          <div class="card-body text-center p-4">
+            <div style="width:64px;height:64px;background:linear-gradient(135deg,#1a73e8,#0d47a1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:1.5rem;color:white;">
+              <i class="fas fa-user-md"></i>
+            </div>
+            <h6 class="fw-bold">${escapeHtml(d.name)}</h6>
+            <p class="text-muted small mb-2">${escapeHtml(d.specialty)}</p>
+            <span class="badge ${d.available?'bg-success':'bg-secondary'}">${d.available?'✅ Available':'❌ Unavailable'}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+// NEW: Load feedback
+async function loadFeedback() {
+  try {
+    const res = await fetch('/api/admin/feedback');
+    const data = await res.json();
+    const list = document.getElementById('feedback-list');
+    const stats = document.getElementById('feedback-stats');
+
+    document.getElementById('stat-rating').textContent = data.feedbacks.length
+      ? (data.feedbacks.reduce((s, f) => s + f.rating, 0) / data.feedbacks.length).toFixed(1) : '-';
+
+    if (!data.feedbacks.length) {
+      list.innerHTML = `<div class="text-center py-5 text-muted"><i class="fas fa-star fa-3x mb-3 text-warning"></i><br>No feedback yet.</div>`;
+      stats.innerHTML = '';
+      return;
+    }
+
+    // Compute average rating
+    const avg = (data.feedbacks.reduce((s, f) => s + f.rating, 0) / data.feedbacks.length).toFixed(1);
+    stats.innerHTML = `
+      <div class="card border-0 shadow-sm mb-3" style="border-radius:14px;">
+        <div class="card-body d-flex align-items-center gap-4 p-4">
+          <div class="text-center">
+            <div style="font-size:2.5rem;font-weight:700;color:#f9a825;">${avg}</div>
+            <div class="stars">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</div>
+            <div class="text-muted small">Average Rating</div>
+          </div>
+          <div>
+            <div class="fw-bold fs-5">${data.feedbacks.length} Reviews</div>
+            <div class="text-muted small">Total patient feedback received</div>
+          </div>
+        </div>
+      </div>`;
+
+    list.innerHTML = data.feedbacks.map(f => `
+      <div class="feedback-item">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <strong><i class="fas fa-user-circle me-2 text-primary"></i>${escapeHtml(f.user_name)}</strong>
+            <div class="stars mt-1">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</div>
+          </div>
+          <small class="text-muted">${f.timestamp}</small>
+        </div>
+        ${f.comments ? `<p class="mb-0 mt-2 text-secondary">"${escapeHtml(f.comments)}"</p>` : ''}
+      </div>
+    `).join('');
+  } catch(e) {}
+}
+
+if (location.hash === '#signup') showAuth('signup');
+window.addEventListener('hashchange', () => showAuth(location.hash === '#signup' ? 'signup' : 'login'));
+</script>
+</body>
+</html>
